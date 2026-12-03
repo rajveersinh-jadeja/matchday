@@ -82,9 +82,9 @@ export function MatchCard({
 
         {/* Cream Bottom Half */}
         <View style={styles.featuredBottom}>
-          <View style={styles.bottomSide}>
+          <View style={styles.bottomBox}>
             <Text style={styles.bottomLabel} numberOfLines={1}>
-              {match.competition}
+              {match.competition.split(' ')[0].toUpperCase()}
             </Text>
           </View>
 
@@ -92,13 +92,15 @@ export function MatchCard({
             <Text style={styles.featuredTime}>
               {hasScore ? `${home} : ${away}` : timeText}
             </Text>
-            <Text style={styles.featuredStatus} numberOfLines={1}>
-              {match.status_text || (finished ? 'Full Time' : 'Scheduled')}
+            <Text style={[styles.featuredStatus, live && styles.featuredStatusLive]} numberOfLines={1}>
+              {live
+                ? `● LIVE ${match.live_minute ? `${match.live_minute}'` : ''}`
+                : match.status_text || (finished ? 'Full Time' : 'Scheduled')}
             </Text>
           </View>
 
-          <View style={[styles.bottomSide, { alignItems: 'flex-end' }]}>
-            <Text style={styles.bottomTag}>{live ? 'LIVE' : finished ? 'FT' : 'SOON'}</Text>
+          <View style={styles.bottomBox}>
+            <Text style={styles.bottomTag}>{live ? 'LIVE' : finished ? 'FT' : '1X2'}</Text>
           </View>
         </View>
       </Pressable>
@@ -262,12 +264,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  bottomSide: {
-    flex: 1,
+  bottomBox: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.cardLine,
+    minWidth: 64,
+    alignItems: 'center',
   },
   bottomLabel: {
-    color: colors.inkMuted,
-    fontFamily: fonts.semibold,
+    color: colors.ink,
+    fontFamily: fonts.bold,
     fontSize: 11,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
@@ -287,15 +295,14 @@ const styles = StyleSheet.create({
     fontFamily: fonts.medium,
     fontSize: 11,
   },
+  featuredStatusLive: {
+    color: colors.red,
+    fontFamily: fonts.bold,
+  },
   bottomTag: {
     color: colors.ink,
     fontFamily: fonts.bold,
     fontSize: 11,
-    backgroundColor: colors.cardMuted,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: radius.sm,
-    overflow: 'hidden',
   },
   cardWrap: {
     backgroundColor: colors.card,
