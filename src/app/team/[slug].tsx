@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MatchCard } from '../../components/MatchCard';
-import { SportScoreStatFooter } from '../../components/SportScoreAttribution';
 import { useFavorites } from '../../hooks/useFavorites';
 import { fetchTeamFixtures } from '../../lib/api';
 import { MatchSummary, Sport } from '../../lib/types';
@@ -105,7 +104,6 @@ export default function TeamScreen() {
             </View>
           )
         }
-        ListFooterComponent={<SportScoreStatFooter />}
       />
     </SafeAreaView>
   );

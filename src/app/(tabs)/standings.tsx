@@ -9,13 +9,8 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  SportScoreAmberPill,
-  SportScoreStatFooter,
-} from '../../components/SportScoreAttribution';
 import { TeamBadge } from '../../components/TeamBadge';
 import { fetchStandings } from '../../lib/api';
-import { relativeUpdated } from '../../lib/format';
 import { SPORTS, Sport, StandingsTable } from '../../lib/types';
 import { colors, fonts, layout, radius, spacing } from '../../theme';
 
@@ -183,10 +178,6 @@ export default function StandingsScreen() {
           ))
         )}
 
-        <View style={styles.attributionWrap}>
-          <SportScoreAmberPill />
-          <SportScoreStatFooter updatedText={relativeUpdated(updated)} />
-        </View>
       </ScrollView>
     </SafeAreaView>
   );

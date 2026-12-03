@@ -9,14 +9,10 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  SportScoreAmberPill,
-  SportScoreStatFooter,
-} from '../../components/SportScoreAttribution';
 import { TacticsBoard } from '../../components/TacticsBoard';
 import { TeamBadge } from '../../components/TeamBadge';
 import { fetchMatch, fetchStandings } from '../../lib/api';
-import { isLive, relativeUpdated } from '../../lib/format';
+import { isLive } from '../../lib/format';
 import { MatchDetail, Sport, StandingRow } from '../../lib/types';
 import { colors, fonts, layout, radius, spacing } from '../../theme';
 
@@ -335,10 +331,6 @@ export default function MatchDetailScreen() {
           </>
         ) : null}
 
-        <View style={styles.attributionWrap}>
-          <SportScoreAmberPill />
-          <SportScoreStatFooter updatedText={relativeUpdated(updated)} />
-        </View>
       </ScrollView>
     </SafeAreaView>
   );

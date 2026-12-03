@@ -3,7 +3,6 @@ import React from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MatchCard } from '../../components/MatchCard';
-import { SportScoreStatFooter } from '../../components/SportScoreAttribution';
 import { useFavorites } from '../../hooks/useFavorites';
 import { colors, fonts, layout, spacing } from '../../theme';
 
@@ -57,7 +56,6 @@ export default function FavoritesScreen() {
             </View>
           ) : undefined
         }
-        ListFooterComponent={<SportScoreStatFooter updatedText="Synced locally" />}
       />
     </SafeAreaView>
   );

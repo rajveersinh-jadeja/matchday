@@ -13,13 +13,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MatchCard } from '../../components/MatchCard';
-import {
-  SportScoreBadge,
-  SportScoreStatFooter,
-} from '../../components/SportScoreAttribution';
 import { useFavorites } from '../../hooks/useFavorites';
 import { clearApiCache, fetchMatches } from '../../lib/api';
-import { relativeUpdated } from '../../lib/format';
+import { isLive } from '../../lib/format';
 import { MatchSummary, SPORTS, Sport } from '../../lib/types';
 import { colors, fonts, layout, radius, spacing } from '../../theme';
 
@@ -37,6 +33,7 @@ export default function ExploreLeaguesScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedLeague, setSelectedLeague] = useState<string>('all');
+  const [liveOnly, setLiveOnly] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
 
@@ -82,9 +79,12 @@ export default function ExploreLeaguesScreen() {
     return Array.from(map.entries()).map(([slug, name]) => ({ slug, name }));
   }, [matches]);
 
+  const liveCount = useMemo(() => matches.filter((m) => isLive(m)).length, [matches]);
+
   const filteredMatches = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return matches.filter((m) => {
+    const list = matches.filter((m) => {
+      if (liveOnly && !isLive(m)) return false;
       if (selectedLeague !== 'all' && m.competition_slug !== selectedLeague) {
         return false;
       }
@@ -95,7 +95,8 @@ export default function ExploreLeaguesScreen() {
         m.competition.toLowerCase().includes(q)
       );
     });
-  }, [matches, selectedLeague, query]);
+    return list.sort((a, b) => Number(isLive(b)) - Number(isLive(a)));
+  }, [matches, selectedLeague, liveOnly, query]);
 
   const openMatch = (match: MatchSummary) => {
     const matchId = match.id || match.url.split('/').filter(Boolean).pop() || '';
@@ -131,11 +132,8 @@ export default function ExploreLeaguesScreen() {
           <View style={styles.headerWrap}>
             {/* Top Bar */}
             <View style={styles.topBar}>
-              <View style={styles.brandRow}>
-                <View style={styles.limeEmblem}>
-                  <Text style={styles.limeEmblemText}>✓</Text>
-                </View>
-                <SportScoreBadge />
+              <View style={styles.limeEmblem}>
+                <Text style={styles.limeEmblemText}>✓</Text>
               </View>
 
               <View style={styles.topActions}>
@@ -162,7 +160,7 @@ export default function ExploreLeaguesScreen() {
               <Text style={styles.displayTitle}>LEAGUES</Text>
             </View>
 
-            {/* Sport Switcher (Football, Basketball, Cricket) */}
+            {/* Sport Switcher (Football, Basketball, Cricket) + Live Filter */}
             <View style={styles.sportRow}>
               {SPORTS.map((item) => {
                 const active = item === sport;
@@ -178,6 +176,15 @@ export default function ExploreLeaguesScreen() {
                   </Pressable>
                 );
               })}
+              <Pressable
+                onPress={() => setLiveOnly((v) => !v)}
+                style={[styles.liveFilterPill, liveOnly && styles.liveFilterPillActive]}
+              >
+                <View style={[styles.liveFilterDot, liveOnly && styles.liveFilterDotActive]} />
+                <Text style={[styles.liveFilterText, liveOnly && styles.liveFilterTextActive]}>
+                  LIVE{liveCount > 0 ? ` (${liveCount})` : ''}
+                </Text>
+              </Pressable>
             </View>
 
             {searchOpen ? (
@@ -264,9 +271,6 @@ export default function ExploreLeaguesScreen() {
             </View>
           ) : undefined
         }
-        ListFooterComponent={
-          <SportScoreStatFooter updatedText={relativeUpdated(updated)} />
-        }
       />
     </SafeAreaView>
   );
@@ -349,7 +353,40 @@ const styles = StyleSheet.create({
   },
   sportRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.sm,
+  },
+  liveFilterPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.lineStrong,
+  },
+  liveFilterPillActive: {
+    backgroundColor: colors.red,
+    borderColor: colors.red,
+  },
+  liveFilterDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.red,
+  },
+  liveFilterDotActive: {
+    backgroundColor: colors.white,
+  },
+  liveFilterText: {
+    color: colors.textDim,
+    fontFamily: fonts.bold,
+    fontSize: 12,
+  },
+  liveFilterTextActive: {
+    color: colors.white,
   },
   sportPill: {
     paddingHorizontal: 14,
